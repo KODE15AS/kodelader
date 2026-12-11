@@ -12,7 +12,7 @@ import { logEvent, setCheck } from "./db.js";
  *    (`profile.scope: "phoneNumber"`) — kommer som `userDetails.mobileNumber`
  *    i authorized-webhooken og i GET payment.
  *  - Webhooks HMAC-signeres med secret fra webhook-registreringen
- *    (VIPPS_WEBHOOK_SECRET i .env). Se docs/vipps-mobilepay/README.md.
+ *    (VIPPS_WEBHOOK_SECRET, levert av Bitvordr). Se docs/vipps-mobilepay/README.md.
  *
  *  NB (Vipps' egne AI-regler): aldri logg tokens, nøkler eller full request —
  *  logEvent-kallene her logger kun metode/sti/status og feilkropper. */
@@ -129,7 +129,7 @@ export async function cancelPayment(reference: string, _amountOre?: number): Pro
 /** Test av nøkler uten å skape noe: henter access token. */
 export async function testKeys(): Promise<{ ok: boolean; detail: string }> {
   if (!config.vippsClientId || !config.vippsClientSecret || !config.vippsSubscriptionKey) {
-    setCheck("keys_valid", "red", "VIPPS_CLIENT_ID/SECRET/SUBSCRIPTION_KEY mangler i .env");
+    setCheck("keys_valid", "red", "VIPPS_CLIENT_ID/SECRET/SUBSCRIPTION_KEY mangler");
     return { ok: false, detail: "Vipps-nøkler er ikke satt" };
   }
   try {
@@ -150,7 +150,7 @@ export async function testKeys(): Promise<{ ok: boolean; detail: string }> {
  *  Host og sti beregnes fra BASE_URL slik Vipps ser dem (Funnel-prefiks inkludert). */
 export function verifyWebhook(rawBody: string, headers: Record<string, string | string[] | undefined>): boolean {
   if (!config.vippsWebhookSecret) {
-    logEvent("webhook-feil", "VIPPS_WEBHOOK_SECRET mangler i .env — webhook avvist");
+    logEvent("webhook-feil", "VIPPS_WEBHOOK_SECRET mangler — webhook avvist");
     return false;
   }
   const h = (name: string): string => String(headers[name] ?? "");

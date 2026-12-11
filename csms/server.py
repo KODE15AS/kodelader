@@ -15,7 +15,8 @@ web-gateway (alt annet enn /ocpp/* gir 404 der), så den er kun nåbar fra
 de interne docker-nettene. Admin-appen (port 8097, kun tailnett) viser
 loggen i fanen «05 CSMS».
 
-Stasjoner og passord konfigureres i .env (aldri i repo):
+Stasjoner og passord leveres av Bitvordr som fil (OCPP_STASJONER_FIL,
+kodelader/ocpp), aldri i repo. Formen er:
   OCPP_STASJONER=56101410M=passord1,54C00W10M=passord2
 Identiteten er nøyaktig det laderen legger bakerst i URL-en
 (/ocpp/<identitet>) — formatet avklares med DEFA, og endres her uten
@@ -48,10 +49,20 @@ LOGGFIL = os.environ.get("CSMS_LOGG", "/data/csms-logg.jsonl")
 SUBPROTOKOLL = "ocpp2.0.1"
 
 
+def hemmelighet(navn: str) -> str:
+    """Bitvordr leverer hemmeligheter som filer. <NAVN>_FIL peker på fila;
+    uten den leses <NAVN> fra miljøet. En fil som mangler er en feil."""
+    sti = os.environ.get(f"{navn}_FIL", "").strip()
+    if sti:
+        with open(sti, encoding="utf-8") as f:
+            return f.read().strip()
+    return os.environ.get(navn, "")
+
+
 def les_stasjoner() -> dict[str, str]:
     """OCPP_STASJONER=<identitet>=<passord>,... -> ordbok."""
     stasjoner: dict[str, str] = {}
-    for par in os.environ.get("OCPP_STASJONER", "").split(","):
+    for par in hemmelighet("OCPP_STASJONER").split(","):
         par = par.strip()
         if not par or "=" not in par:
             continue

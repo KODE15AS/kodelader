@@ -10,8 +10,26 @@ services:
       - "8096:8096"   # offentlig (Funnel /kodelader)
       - "8097:8097"   # admin (kun tailnett via tailscale serve)
     env_file: .env
+    # Hemmelighetene leveres av Bitvordr til secrets/ og leses som filer.
     environment:
       DB_PATH: /data/kodelader.sqlite
+      NEXI_CHECKOUT_KEY_FIL: /run/secrets/nexi_checkout_key
+      NEXI_SECRET_KEY_FIL: /run/secrets/nexi_secret_key
+      VIPPS_CLIENT_ID_FIL: /run/secrets/vipps_client_id
+      VIPPS_CLIENT_SECRET_FIL: /run/secrets/vipps_client_secret
+      VIPPS_SUBSCRIPTION_KEY_FIL: /run/secrets/vipps_subscription_key
+      VIPPS_WEBHOOK_SECRET_FIL: /run/secrets/vipps_webhook_secret
+      WEBHOOK_AUTH_FIL: /run/secrets/webhook_auth
+      GATEWAYAPI_TOKEN_FIL: /run/secrets/gatewayapi_token
+    secrets:
+      - nexi_checkout_key
+      - nexi_secret_key
+      - vipps_client_id
+      - vipps_client_secret
+      - vipps_subscription_key
+      - vipps_webhook_secret
+      - webhook_auth
+      - gatewayapi_token
     volumes:
       - ./data:/data
     labels:
@@ -24,13 +42,17 @@ services:
   # CSMS — OCPP 2.0.1-endepunkt for DEFA-laderne. Web-gateway proxyer
   # wss://lading.kode15.app/ocpp/* hit via drengr-nett (kontrakt i
   # handover/2026-11-05-peker-fra-sikkerhetssjef-ocpp.md). Stasjoner og
-  # passord i .env (OCPP_STASJONER). Ingen publisert port — nås kun via
-  # gatewayen og de interne nettene.
+  # passord leveres av Bitvordr (OCPP_STASJONER, kodelader/ocpp). Ingen
+  # publisert port — nås kun via gatewayen og de interne nettene.
   csms:
     build: ./csms
     container_name: kodelader-csms
     restart: unless-stopped
     env_file: .env
+    environment:
+      OCPP_STASJONER_FIL: /run/secrets/ocpp_stasjoner
+    secrets:
+      - ocpp_stasjoner
     volumes:
       - ./csms-data:/data
     labels:
@@ -50,3 +72,23 @@ networks:
     external: true
   drengr-nett:
     external: true
+
+secrets:
+  nexi_checkout_key:
+    file: ./secrets/nexi/API-KEY
+  nexi_secret_key:
+    file: ./secrets/nexi/API-SECRET
+  vipps_client_id:
+    file: ./secrets/vipps/API-KEY
+  vipps_client_secret:
+    file: ./secrets/vipps/API-SECRET
+  vipps_subscription_key:
+    file: ./secrets/vipps-subscription/SECRET-VALUE
+  vipps_webhook_secret:
+    file: ./secrets/vipps-webhook/SECRET-VALUE
+  webhook_auth:
+    file: ./secrets/webhook/SECRET-VALUE
+  gatewayapi_token:
+    file: ./secrets/gatewayapi/TOKEN-VALUE
+  ocpp_stasjoner:
+    file: ./secrets/ocpp/SECRET-VALUE
