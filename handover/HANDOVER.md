@@ -37,7 +37,7 @@ Daterte overganger:
 - [x] Maskinvare valgt, dokumentert og bestilt: Shelly Pro 3EM 120A V2 + Switch Add-on + CHINT NCH8 25A/4P kontaktor (datablader og kompatibilitetssjekk i `docs/hardware/`)
 - [x] Betalingsmodell besluttet: reservasjon av fast maksbeløp, trekk kun for faktisk ladet energi (kr/kWh)
 - [x] Driftsplattform besluttet: Docker-stack på Raven etter plattformnormene (project.yaml, compose-labels, handover-katalog). Port 8096 (app) — 8091–8095 er tatt/reservert av prosjekt C og D
-- [x] Offentlig HTTPS avklart: Tailscale Funnel på Raven (sti `/kodelader`, eksisterende Masskette-rute på `/` røres ikke). Raven har fast IP; eget domene/DNS kommer senere — alle URL-er konfigureres derfor via `BASE_URL`
+- [x] Offentlig HTTPS avklart: Tailscale Funnel på Raven (sti `/kodelader`, eksisterende Masskette-rute på `/` røres ikke [repoet raven-project-c-masskette: Slettet 15 des 2026 v Jørn]). Raven har fast IP; eget domene/DNS kommer senere — alle URL-er konfigureres derfor via `BASE_URL`
 - [x] SMS-varsling besluttet: to meldinger (start + ferdig med kvitteringslenke, 30 dagers gyldighet) — sendes via GatewayAPI
 
 ## Maskinvare og nettverk (2026-08-12)

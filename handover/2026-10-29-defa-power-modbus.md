@@ -2,7 +2,7 @@
 
 Jørn satte DEFA Power-laderen på KODE15-wifi-en 29.10 (Bluetooth-oppsett
 via DEFA Power Setup-appen). Utredning av API-muligheter gjort samme dag
-(chat i studio15-light); Jørns beslutning: **Modbus TCP**.
+(chat i studio15-light [Slettet 15 des 2026 v Jørn]); Jørns beslutning: **Modbus TCP**.
 
 ## Enhetene (oppdatert 05.11: det er nå TO ladere)
 
